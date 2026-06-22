@@ -1,7 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Button } from "@/components/ui/button"
+import { createPageSeo } from "@/lib/seo"
 
-export const Route = createFileRoute("/")({ component: App })
+export const Route = createFileRoute("/")({
+  head: () =>
+    createPageSeo({
+      title: "首页",
+      description: "TanStack Start SSR 项目已就绪，可开始构建页面。",
+      path: "/",
+      image: "/logo.png",
+    }),
+  component: App,
+})
 
 function App() {
   return (
