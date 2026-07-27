@@ -1,4 +1,5 @@
-import { QueryClient, type DefaultOptions } from "@tanstack/react-query"
+import { QueryClient  } from "@tanstack/react-query"
+import type {DefaultOptions} from "@tanstack/react-query";
 
 export interface RouterContext {
   queryClient: QueryClient

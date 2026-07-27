@@ -6,7 +6,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     createPageSeo({
       title: "首页",
-      description: "TanStack Start SSR 项目已就绪，可开始构建页面。",
+      description: "SSR Description Placeholder",
       path: "/",
       image: "/logo.png",
     }),
