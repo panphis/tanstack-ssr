@@ -1,6 +1,4 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import { PostForm } from "@/features/blog/post-form"
 import { Button } from "@/components/ui/button"
@@ -8,8 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import {
   getGetPostQueryOptions,
   useGetPost,
-  useUpdatePost,
 } from "@/hooks/react-query/orval/post/post"
+import { useUpdatePostMutation } from "@/hooks/react-query/post"
 import { createPageSeo } from "@/lib/seo"
 
 export const Route = createFileRoute("/posts/$postId/edit")({
@@ -32,26 +30,15 @@ function EditPostPage() {
   const { postId } = Route.useParams()
   const id = Number(postId)
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
 
   const { data: post, isLoading, isError, error } = useGetPost(id)
 
-  const updateMutation = useUpdatePost({
-    mutation: {
-      onSuccess: async (updated) => {
-        toast.success("文章已更新")
-        await queryClient.invalidateQueries({ queryKey: ["/post"] })
-        await queryClient.invalidateQueries({
-          queryKey: [`/post/${updated.id}`],
-        })
-        void navigate({
-          to: "/posts/$postId",
-          params: { postId: String(updated.id) },
-        })
-      },
-      onError: () => {
-        toast.error("更新失败，请稍后重试")
-      },
+  const updateMutation = useUpdatePostMutation({
+    onSuccess: (updated) => {
+      void navigate({
+        to: "/posts/$postId",
+        params: { postId: String(updated.id) },
+      })
     },
   })
 

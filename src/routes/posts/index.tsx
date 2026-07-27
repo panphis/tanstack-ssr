@@ -1,7 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { useQueryClient } from "@tanstack/react-query"
 import { PlusIcon } from "lucide-react"
-import { toast } from "sonner"
 
 import { PostListItem } from "@/features/blog/post-list-item"
 import { Button } from "@/components/ui/button"
@@ -9,9 +7,9 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   getListPostsQueryOptions,
-  useDeletePost,
   useListPosts,
 } from "@/hooks/react-query/orval/post/post"
+import { useDeletePostMutation } from "@/hooks/react-query/post"
 import { createPageSeo } from "@/lib/seo"
 
 type PostsSearch = {
@@ -52,7 +50,6 @@ export const Route = createFileRoute("/posts/")({
 function PostsPage() {
   const navigate = Route.useNavigate()
   const { page = 1, keyword } = Route.useSearch()
-  const queryClient = useQueryClient()
 
   const { data, isLoading, isError, error, isFetching } = useListPosts({
     page,
@@ -60,17 +57,7 @@ function PostsPage() {
     keyword,
   })
 
-  const deleteMutation = useDeletePost({
-    mutation: {
-      onSuccess: async () => {
-        toast.success("文章已删除")
-        await queryClient.invalidateQueries({ queryKey: ["/post"] })
-      },
-      onError: () => {
-        toast.error("删除失败，请稍后重试")
-      },
-    },
-  })
+  const deleteMutation = useDeletePostMutation()
 
   const totalPages = data?.meta.totalPages ?? 1
 

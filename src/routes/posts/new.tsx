@@ -1,9 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import { PostForm } from "@/features/blog/post-form"
-import { useCreatePost } from "@/hooks/react-query/orval/post/post"
+import { useCreatePostMutation } from "@/hooks/react-query/post"
 import { createPageSeo } from "@/lib/seo"
 
 export const Route = createFileRoute("/posts/new")({
@@ -19,21 +17,13 @@ export const Route = createFileRoute("/posts/new")({
 
 function NewPostPage() {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
 
-  const createMutation = useCreatePost({
-    mutation: {
-      onSuccess: async (post) => {
-        toast.success("文章已创建")
-        await queryClient.invalidateQueries({ queryKey: ["/post"] })
-        void navigate({
-          to: "/posts/$postId",
-          params: { postId: String(post.id) },
-        })
-      },
-      onError: () => {
-        toast.error("创建失败，请稍后重试")
-      },
+  const createMutation = useCreatePostMutation({
+    onSuccess: (post) => {
+      void navigate({
+        to: "/posts/$postId",
+        params: { postId: String(post.id) },
+      })
     },
   })
 

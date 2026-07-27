@@ -1,7 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
-import { useQueryClient } from "@tanstack/react-query"
 import { PencilIcon, Trash2Icon } from "lucide-react"
-import { toast } from "sonner"
 
 import { PlateViewer } from "@/components/editor/plate-viewer"
 import {
@@ -19,9 +17,9 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   getGetPostQueryOptions,
-  useDeletePost,
   useGetPost,
 } from "@/hooks/react-query/orval/post/post"
+import { useDeletePostMutation } from "@/hooks/react-query/post"
 import { parsePlateContent } from "@/lib/plate"
 import { createPageSeo } from "@/lib/seo"
 
@@ -47,20 +45,12 @@ function PostDetailPage() {
   const { postId } = Route.useParams()
   const id = Number(postId)
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
 
   const { data: post, isLoading, isError, error } = useGetPost(id)
 
-  const deleteMutation = useDeletePost({
-    mutation: {
-      onSuccess: async () => {
-        toast.success("文章已删除")
-        await queryClient.invalidateQueries({ queryKey: ["/post"] })
-        void navigate({ to: "/posts" })
-      },
-      onError: () => {
-        toast.error("删除失败，请稍后重试")
-      },
+  const deleteMutation = useDeletePostMutation({
+    onSuccess: () => {
+      void navigate({ to: "/posts" })
     },
   })
 
